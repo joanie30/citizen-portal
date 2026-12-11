@@ -67,7 +67,7 @@ export default function AccessPanel({ id, mode, onDone }: { id: string; mode: 'l
       {step === 'scan' && (
         <>
           <h2 className="mb-4 text-lg font-semibold text-white">Verify your face</h2>
-          <FaceScan onComplete={onFace} />
+          <FaceScan onComplete={onFace} onGiveUp={() => { setErr('The scan could not be completed.'); setStep('nomatch'); }} />
         </>
       )}
 
