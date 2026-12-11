@@ -1,10 +1,11 @@
 // app/register/page.tsx
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import FaceScan, { FaceResult } from '@/components/FaceScan';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
+import { preloadFaceScan } from '@/lib/preload';
 
 type Stage = 'form' | 'scan' | 'review' | 'done';
 const field = 'w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-white placeholder:text-slate-500 focus:border-cyan-400/50 focus:outline-none [color-scheme:dark]';
@@ -17,6 +18,9 @@ export default function RegisterPage() {
   const [face, setFace] = useState<FaceResult>();
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
+
+  // start downloading the face scan while the person fills in the form
+  useEffect(() => { preloadFaceScan(); }, []);
 
   const start = (e: React.FormEvent) => {
     e.preventDefault();
