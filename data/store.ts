@@ -1,4 +1,4 @@
-// data/store.ts - profile storage: Firestore (via Firebase Admin, server-only) with in-memory fallback
+// data/store.ts - Firestore (Firebase Admin, server-only) with in-memory fallback
 import { cert, getApps, initializeApp } from 'firebase-admin/app';
 import { getFirestore, type Firestore } from 'firebase-admin/firestore';
 import { CitizenProfile } from '@/types';
@@ -12,22 +12,22 @@ const g = globalThis as unknown as { __profiles?: Record<string, CitizenProfile>
 
 function db(): Firestore {
   if (g.__fs) return g.__fs;
-  if (!getApps().length) {
-    initializeApp({ credential: cert({ projectId, clientEmail, privateKey: rawKey!.replace(/\\n/g, '\n') }) });
-  }
+  if (!getApps().length) initializeApp({ credential: cert({ projectId, clientEmail, privateKey: rawKey!.replace(/\\n/g, '\n') }) });
   g.__fs = getFirestore();
   g.__fs.settings({ ignoreUndefinedProperties: true });
   return g.__fs;
 }
 
-// Seed the demo profiles once if the collection is empty
+// Make sure the hidden test profiles exist (adds only the missing ones)
 function ensureSeed() {
   return (g.__fsSeed ??= (async () => {
     const col = db().collection(COL);
-    if (!(await col.limit(1).get()).empty) return;
+    const demos = Object.values(mockDatabase);
+    const snaps = await db().getAll(...demos.map((p) => col.doc(p.profileId)));
     const batch = db().batch();
-    for (const p of Object.values(mockDatabase)) batch.set(col.doc(p.profileId), p);
-    await batch.commit();
+    let missing = 0;
+    snaps.forEach((s, i) => { if (!s.exists) { batch.set(col.doc(demos[i].profileId), demos[i]); missing++; } });
+    if (missing) await batch.commit();
   })());
 }
 

@@ -7,6 +7,9 @@ export interface Child { name: string; dateOfBirth: string }
 
 export interface CitizenProfile {
   profileId: string;
+  demo?: boolean; // hidden from the admin list
+  secure?: { face?: number[]; passHash?: string; passSalt?: string; resetRequestedAt?: number }; // server-only
+  security?: { hasPasscode: boolean; hasFace: boolean }; // sent to the browser instead of `secure`
   photo?: string; // data URL
   personal: {
     fullName: string; dateOfBirth: string; currentAddress: string;

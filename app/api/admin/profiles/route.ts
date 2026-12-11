@@ -16,9 +16,10 @@ async function newId() {
 
 export async function GET() {
   if (!(await isAdmin())) return deny();
-  const all = await listProfiles();
-  return NextResponse.json(all.map(({ profileId, personal, photo, legal }) => ({
+  const all = (await listProfiles()).filter((p) => !p.demo);
+  return NextResponse.json(all.map(({ profileId, personal, photo, legal, secure }) => ({
     profileId, fullName: personal.fullName, idStatus: personal.idStatus, visaStatus: legal.visaStatus, photo,
+    hasPasscode: Boolean(secure?.passHash), hasFace: Boolean(secure?.face), resetRequested: Boolean(secure?.resetRequestedAt),
   })));
 }
 

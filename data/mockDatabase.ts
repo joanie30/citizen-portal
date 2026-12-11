@@ -1,9 +1,10 @@
-// data/mockDatabase.ts  (all people are fictional)
+// data/mockDatabase.ts  (fictional test profiles, hidden from the admin list)
 import { CitizenProfile } from '@/types';
 
 export const mockDatabase: Record<string, CitizenProfile> = {
   'US-99283-A': {
     profileId: 'US-99283-A',
+    demo: true,
     personal: { fullName: 'Johnathan R. Doe', dateOfBirth: '1985-04-12', currentAddress: '1234 Maple Street, Austin, TX 78701', idStatus: 'Expired', idExpirationDate: '2025-04-12', maritalStatus: 'Married', spouseName: 'Claire Doe' },
     origin: { bornInUSA: true, placeOfBirth: 'Dallas, TX' },
     family: { children: [{ name: 'Mia Doe', dateOfBirth: '2014-09-02' }, { name: 'Leo Doe', dateOfBirth: '2018-03-21' }] },
@@ -21,6 +22,7 @@ export const mockDatabase: Record<string, CitizenProfile> = {
   },
   'US-44102-B': {
     profileId: 'US-44102-B',
+    demo: true,
     personal: { fullName: 'Elena M. Rodriguez', dateOfBirth: '1992-11-30', currentAddress: '5678 Oak Avenue, Miami, FL 33101', idStatus: 'Active', idExpirationDate: '2028-11-30', maritalStatus: 'Single' },
     origin: { bornInUSA: false, placeOfBirth: 'Bogotá, Colombia', arrivalDate: '2012-08-15', arrivalReason: 'Study' },
     family: { children: [] },
@@ -32,6 +34,7 @@ export const mockDatabase: Record<string, CitizenProfile> = {
   },
   'US-70451-C': {
     profileId: 'US-70451-C',
+    demo: true,
     personal: { fullName: 'Marcus T. Bello', dateOfBirth: '1989-02-03', currentAddress: '910 Lakeview Drive, Denver, CO 80202', idStatus: 'Pending Renewal', idExpirationDate: '2026-12-01', maritalStatus: 'Divorced' },
     origin: { bornInUSA: false, placeOfBirth: 'Lagos, Nigeria', arrivalDate: '2019-05-10', arrivalReason: 'Work' },
     family: { children: [{ name: 'Ada Bello', dateOfBirth: '2016-12-11' }] },

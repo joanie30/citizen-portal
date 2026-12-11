@@ -3,14 +3,14 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import AccessPanel from '@/components/AccessPanel';
 import ProfileDashboard from '@/components/ProfileDashboard';
 import { TERMS_KEY } from '@/components/TermsGate';
 import { useT } from '@/components/I18nProvider';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import { CitizenProfile } from '@/types';
 
-const ID_PATTERN = /^US-\d{5}-[A-Za-z]$/;
-const SAMPLE_IDS = ['US-99283-A', 'US-44102-B', 'US-70451-C'];
+const ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9-]{5,19}$/;
 
 export default function Home() {
   const { t } = useT();
@@ -18,17 +18,19 @@ export default function Home() {
   const [profile, setProfile] = useState<CitizenProfile | null>(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [locked, setLocked] = useState('');
   const [recent, setRecent] = useState<string[]>([]);
 
   const search = async (raw: string) => {
     const id = raw.trim().toUpperCase();
-    setError(''); setProfile(null);
+    setError(''); setProfile(null); setLocked('');
     if (!ID_PATTERN.test(id)) return setError(t('eFormat'));
     setSearchId(id); setLoading(true);
     try {
       const res = await fetch(`/api/profile?id=${encodeURIComponent(id)}`);
       const data = await res.json();
-      if (!res.ok) setError(res.status === 404 ? t('eNotFound') : res.status === 400 ? t('eFormat') : t('eConnect'));
+      if (res.status === 401 && data.locked) setLocked(id);
+      else if (!res.ok) setError(res.status === 404 ? t('eNotFound') : res.status === 400 ? t('eFormat') : t('eConnect'));
       else { setProfile(data); setRecent((r) => [id, ...r.filter((x) => x !== id)].slice(0, 5)); }
     } catch {
       setError(t('eConnect'));
@@ -48,7 +50,7 @@ export default function Home() {
         </div>
         <div className="flex items-center gap-2">
           <LanguageSwitcher />
-          <Link href="/admin" className="rounded-full border border-white/10 bg-white/5 px-4 py-1.5 text-sm text-slate-200 transition hover:bg-white/10">{t('admin')}</Link>
+          <Link href="/register" className="rounded-full border border-white/10 bg-white/5 px-4 py-1.5 text-sm text-slate-200 transition hover:bg-white/10">Register</Link>
         </div>
       </nav>
 
@@ -73,8 +75,6 @@ export default function Home() {
       </form>
 
       <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs text-slate-500">
-        <span>{t('try')}</span>
-        {SAMPLE_IDS.map((id) => <button key={id} onClick={() => search(id)} className={chip}>{id}</button>)}
         {recent.length > 0 && <span className="ml-3">{t('recent')}</span>}
         {recent.map((id) => <button key={id} onClick={() => search(id)} className={`${chip} !border-cyan-400/20 !text-cyan-300`}>{id}</button>)}
       </div>
@@ -87,7 +87,12 @@ export default function Home() {
         </div>
       )}
 
+      {locked && <AccessPanel key={locked} id={locked} mode="locked" onDone={() => search(locked)} />}
+
       {profile && <ProfileDashboard profile={profile} />}
+      {profile?.security?.hasFace && !profile.security.hasPasscode && (
+        <AccessPanel key={profile.profileId} id={profile.profileId} mode="secure" onDone={() => search(profile.profileId)} />
+      )}
 
       <footer className="mt-20 text-center text-xs text-slate-600">
         {t('demo')}{' '}

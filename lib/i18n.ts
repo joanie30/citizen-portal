@@ -25,7 +25,7 @@ type Dict = Record<string, string>;
 const en: Dict = {
   brand: 'Citizen Status', admin: 'Admin', title: 'One ID. Full picture.',
   subtitle: 'Look up a fictional profile by ID to explore status, family, origin, assets and records.',
-  placeholder: 'Enter Profile ID, e.g. US-99283-A', search: 'Search', searching: 'Searching…', try: 'Try', recent: 'Recent',
+  placeholder: 'Enter Profile ID, e.g. US-12345-A', search: 'Search', searching: 'Searching…', try: 'Try', recent: 'Recent',
   demo: 'Fictional demo.', terms: 'View Terms & Conditions',
   eFormat: 'Invalid ID format. Expected something like US-12345-A.', eNotFound: 'Profile not found.', eConnect: 'Failed to connect to the server.',
   attention: 'Attention needed', aId: 'State ID is {s} (exp. {d})', aVeh: '{n} vehicle registration(s) need attention',
@@ -45,13 +45,14 @@ const en: Dict = {
   name: 'Name', make: 'Make', model: 'Model', year: 'Year', plate: 'Plate', registration: 'Registration', type: 'Type', caliber: 'Caliber',
   regId: 'Registration ID', offense: 'Offense', date: 'Date', severity: 'Severity', add: '+ Add', remove: 'Remove',
   pUpload: 'Upload photo', pRemove: 'Remove', pNone: 'No photo', pType: 'Please choose an image file.', pSize: 'Image must be under 5 MB.', pRead: 'Could not read that image.',
+  noProfiles: "No profiles yet. Upload the first one.",
   cTax: "Tax profile", tAssessed: "Total tax", tPaid: "Paid", tRemain: "Remaining", tDeadline: "Deadline", tClear: "No tax is outstanding. Thank you.", tPaidFull: "Paid in full", tSoon: "Due in {n} days", tOver: "Overdue by {n} days", tWarnTitle: "Payment required", tWarnDue: "Pay the remaining {a} by {d}. Unpaid tax leads to penalties and interest, and continued non-payment can result in a lien on your property and, ultimately, seizure of your assets. Pay in full before the deadline, or contact the tax office now to arrange a payment plan.", tWarnOver: "Your payment is {n} days overdue and penalties and interest are accruing. Pay {a} immediately. Continued non-payment can result in a lien on your property and the seizure of your assets. Contact the tax office now to arrange payment.",
 };
 
 const pt: Dict = {
   brand: 'Estado do Cidadão', admin: 'Admin', title: 'Um ID. Visão completa.',
   subtitle: 'Procure um perfil fictício pelo ID para ver estado, família, origem, bens e registos.',
-  placeholder: 'Introduza o ID do perfil, ex. US-99283-A', search: 'Pesquisar', searching: 'A pesquisar…', try: 'Experimente', recent: 'Recentes',
+  placeholder: 'Introduza o ID do perfil, ex. US-12345-A', search: 'Pesquisar', searching: 'A pesquisar…', try: 'Experimente', recent: 'Recentes',
   demo: 'Demonstração fictícia.', terms: 'Ver Termos e Condições',
   eFormat: 'Formato de ID inválido. Esperado algo como US-12345-A.', eNotFound: 'Perfil não encontrado.', eConnect: 'Falha ao ligar ao servidor.',
   attention: 'Requer atenção', aId: 'O ID estadual está {s} (val. {d})', aVeh: '{n} registo(s) de veículo requer(em) atenção',
@@ -71,6 +72,7 @@ const pt: Dict = {
   name: 'Nome', make: 'Marca', model: 'Modelo', year: 'Ano', plate: 'Matrícula', registration: 'Registo', type: 'Tipo', caliber: 'Calibre',
   regId: 'ID de registo', offense: 'Infração', date: 'Data', severity: 'Gravidade', add: '+ Adicionar', remove: 'Remover',
   pUpload: 'Carregar foto', pRemove: 'Remover', pNone: 'Sem foto', pType: 'Escolha um ficheiro de imagem.', pSize: 'A imagem deve ter menos de 5 MB.', pRead: 'Não foi possível ler a imagem.',
+  noProfiles: "Ainda não há perfis. Carregue o primeiro.",
   cTax: "Perfil fiscal", tAssessed: "Imposto total", tPaid: "Pago", tRemain: "Em falta", tDeadline: "Prazo", tClear: "Não existe imposto em dívida. Obrigado.", tPaidFull: "Pago na totalidade", tSoon: "Vence em {n} dias", tOver: "Em atraso há {n} dias", tWarnTitle: "Pagamento necessário", tWarnDue: "Pague o valor em falta de {a} até {d}. O imposto não pago gera coimas e juros, e a falta de pagamento continuada pode resultar em penhora dos seus imóveis e, por fim, na apreensão dos seus bens. Pague na totalidade antes do prazo ou contacte já a administração fiscal para acordar um plano de pagamento.", tWarnOver: "O seu pagamento está em atraso há {n} dias e estão a acumular coimas e juros. Pague {a} de imediato. A falta de pagamento continuada pode resultar em penhora dos seus imóveis e na apreensão dos seus bens. Contacte já a administração fiscal para regularizar.",
   Active: 'Ativo', Expired: 'Expirado', 'Pending Renewal': 'Renovação pendente', Valid: 'Válido', Suspended: 'Suspenso', Citizen: 'Cidadão',
   'Permanent Resident': 'Residente permanente', 'Visa Holder': 'Titular de visto', None: 'Nenhum', Infraction: 'Contraordenação', Misdemeanor: 'Delito menor',
@@ -81,7 +83,7 @@ const pt: Dict = {
 const es: Dict = {
   brand: 'Estado del Ciudadano', admin: 'Admin', title: 'Un ID. Panorama completo.',
   subtitle: 'Busca un perfil ficticio por ID para ver estado, familia, origen, bienes y registros.',
-  placeholder: 'Introduce el ID del perfil, p. ej. US-99283-A', search: 'Buscar', searching: 'Buscando…', try: 'Prueba', recent: 'Recientes',
+  placeholder: 'Introduce el ID del perfil, p. ej. US-12345-A', search: 'Buscar', searching: 'Buscando…', try: 'Prueba', recent: 'Recientes',
   demo: 'Demostración ficticia.', terms: 'Ver Términos y Condiciones',
   eFormat: 'Formato de ID no válido. Se espera algo como US-12345-A.', eNotFound: 'Perfil no encontrado.', eConnect: 'No se pudo conectar con el servidor.',
   attention: 'Requiere atención', aId: 'El ID estatal está {s} (venc. {d})', aVeh: '{n} registro(s) de vehículo requieren atención',
@@ -101,6 +103,7 @@ const es: Dict = {
   name: 'Nombre', make: 'Marca', model: 'Modelo', year: 'Año', plate: 'Matrícula', registration: 'Registro', type: 'Tipo', caliber: 'Calibre',
   regId: 'ID de registro', offense: 'Delito', date: 'Fecha', severity: 'Gravedad', add: '+ Añadir', remove: 'Quitar',
   pUpload: 'Subir foto', pRemove: 'Quitar', pNone: 'Sin foto', pType: 'Elige un archivo de imagen.', pSize: 'La imagen debe pesar menos de 5 MB.', pRead: 'No se pudo leer la imagen.',
+  noProfiles: "Aún no hay perfiles. Sube el primero.",
   cTax: "Perfil fiscal", tAssessed: "Impuesto total", tPaid: "Pagado", tRemain: "Pendiente", tDeadline: "Fecha límite", tClear: "No hay impuestos pendientes. Gracias.", tPaidFull: "Pagado en su totalidad", tSoon: "Vence en {n} días", tOver: "Vencido hace {n} días", tWarnTitle: "Pago requerido", tWarnDue: "Pague los {a} pendientes antes del {d}. El impuesto impago genera multas e intereses, y el impago continuado puede dar lugar a un embargo sobre sus propiedades y, finalmente, a la incautación de sus bienes. Pague el total antes de la fecha límite o contacte ahora con la administración tributaria para acordar un plan de pagos.", tWarnOver: "Su pago lleva {n} días de retraso y se están acumulando multas e intereses. Pague {a} de inmediato. El impago continuado puede dar lugar a un embargo sobre sus propiedades y a la incautación de sus bienes. Contacte ahora con la administración tributaria para regularizar.",
   Active: 'Activo', Expired: 'Vencido', 'Pending Renewal': 'Renovación pendiente', Valid: 'Válido', Suspended: 'Suspendido', Citizen: 'Ciudadano',
   'Permanent Resident': 'Residente permanente', 'Visa Holder': 'Titular de visa', None: 'Ninguno', Infraction: 'Infracción', Misdemeanor: 'Delito menor',
@@ -111,7 +114,7 @@ const es: Dict = {
 const ru: Dict = {
   brand: 'Статус гражданина', admin: 'Админ', title: 'Один ID. Полная картина.',
   subtitle: 'Найдите вымышленный профиль по ID: статус, семья, происхождение, имущество и записи.',
-  placeholder: 'Введите ID профиля, например US-99283-A', search: 'Поиск', searching: 'Поиск…', try: 'Примеры', recent: 'Недавние',
+  placeholder: 'Введите ID профиля, например US-12345-A', search: 'Поиск', searching: 'Поиск…', try: 'Примеры', recent: 'Недавние',
   demo: 'Вымышленная демонстрация.', terms: 'Условия использования',
   eFormat: 'Неверный формат ID. Ожидается что-то вроде US-12345-A.', eNotFound: 'Профиль не найден.', eConnect: 'Не удалось подключиться к серверу.',
   attention: 'Требует внимания', aId: 'Государственный ID: {s} (срок: {d})', aVeh: 'Регистраций ТС, требующих внимания: {n}',
@@ -131,6 +134,7 @@ const ru: Dict = {
   name: 'Имя', make: 'Марка', model: 'Модель', year: 'Год', plate: 'Номер', registration: 'Регистрация', type: 'Тип', caliber: 'Калибр',
   regId: 'Регистрационный ID', offense: 'Правонарушение', date: 'Дата', severity: 'Тяжесть', add: '+ Добавить', remove: 'Удалить',
   pUpload: 'Загрузить фото', pRemove: 'Удалить', pNone: 'Нет фото', pType: 'Выберите файл изображения.', pSize: 'Размер изображения не более 5 МБ.', pRead: 'Не удалось прочитать изображение.',
+  noProfiles: "Профилей пока нет. Загрузите первый.",
   cTax: "Налоговый профиль", tAssessed: "Всего налога", tPaid: "Оплачено", tRemain: "Осталось", tDeadline: "Срок оплаты", tClear: "Задолженности по налогам нет. Спасибо.", tPaidFull: "Оплачено полностью", tSoon: "Срок через {n} дн.", tOver: "Просрочено на {n} дн.", tWarnTitle: "Требуется оплата", tWarnDue: "Оплатите оставшиеся {a} до {d}. Неуплаченный налог влечёт штрафы и пени, а продолжающаяся неуплата может привести к аресту вашего имущества и, в конечном счёте, к его изъятию. Оплатите полностью до окончания срока или немедленно обратитесь в налоговую службу, чтобы договориться о рассрочке.", tWarnOver: "Ваш платёж просрочен на {n} дн., начисляются штрафы и пени. Немедленно оплатите {a}. Продолжающаяся неуплата может привести к аресту вашего имущества и его изъятию. Незамедлительно обратитесь в налоговую службу для урегулирования.",
   Active: 'Активен', Expired: 'Просрочен', 'Pending Renewal': 'Ожидает продления', Valid: 'Действителен', Suspended: 'Приостановлен', Citizen: 'Гражданин',
   'Permanent Resident': 'Постоянный резидент', 'Visa Holder': 'Владелец визы', None: 'Нет', Infraction: 'Нарушение', Misdemeanor: 'Проступок',

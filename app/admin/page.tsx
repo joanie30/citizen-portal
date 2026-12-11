@@ -11,7 +11,7 @@ import LanguageSwitcher from '@/components/LanguageSwitcher';
 import { CitizenProfile, Conviction, Firearm, Vehicle } from '@/types';
 
 type Draft = Omit<CitizenProfile, 'profileId'>;
-type Row = { profileId: string; fullName: string; idStatus: string; visaStatus: string; photo?: string };
+type Row = { profileId: string; fullName: string; idStatus: string; visaStatus: string; photo?: string; hasPasscode?: boolean; resetRequested?: boolean };
 
 const blankDraft = (): Draft => ({
   personal: { fullName: '', dateOfBirth: '', currentAddress: '', idStatus: 'Active', idExpirationDate: '', maritalStatus: 'Single', spouseName: '' },
@@ -79,6 +79,14 @@ export default function AdminPage() {
     if (!confirm(t('confirmDel', { id }))) return;
     const res = await fetch(`/api/admin/profiles/${id}`, { method: 'DELETE' });
     if (res.ok) { if (editing === id) reset(); setMsg({ ok: true, text: `${t('deleted')} ${id}` }); load(); }
+  };
+
+  const passcodeAction = async (id: string, action: 'temp' | 'remove') => {
+    const res = await fetch(`/api/admin/profiles/${id}/passcode`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action }) });
+    const data = await res.json();
+    if (!res.ok) return setMsg({ ok: false, text: data.error || 'Failed' });
+    setMsg({ ok: true, text: action === 'temp' ? `Temporary passcode for ${id}: ${data.passcode} (shown once, send it to the citizen)` : `Passcode removed for ${id}` });
+    load();
   };
 
   const submit = async (e: React.FormEvent) => {
@@ -208,6 +216,7 @@ export default function AdminPage() {
 
         <aside className={`${shell} h-fit lg:col-span-2`}>
           <h2 className="mb-4 text-lg font-semibold text-white">{t('profiles')} <span className="text-slate-500">({rows.length})</span></h2>
+          {rows.length === 0 && <p className="text-sm text-slate-500">{t('noProfiles')}</p>}
           <ul className="space-y-3">
             {rows.map((r) => (
               <li key={r.profileId} className={`rounded-2xl p-3 ${editing === r.profileId ? 'bg-cyan-400/10 ring-1 ring-cyan-400/30' : 'bg-white/5'}`}>
@@ -222,9 +231,17 @@ export default function AdminPage() {
                   </div>
                   <StatusBadge label={r.idStatus} />
                 </div>
+                {(r.hasPasscode || r.resetRequested) && (
+                  <div className="mt-2 flex flex-wrap items-center gap-2 pl-14 text-xs">
+                    {r.hasPasscode && <StatusBadge label="Passcode set" tone="blue" />}
+                    {r.resetRequested && <StatusBadge label="Reset requested" tone="amber" />}
+                  </div>
+                )}
                 <div className="mt-2 flex gap-4 pl-14 text-xs">
                   <button onClick={() => edit(r.profileId)} className="text-cyan-300 hover:underline">{t('edit')}</button>
                   <button onClick={() => remove(r.profileId)} className="text-rose-300 hover:underline">{t('del')}</button>
+                  <button onClick={() => passcodeAction(r.profileId, 'temp')} className="text-amber-300 hover:underline">Temp passcode</button>
+                  {r.hasPasscode && <button onClick={() => passcodeAction(r.profileId, 'remove')} className="text-slate-400 hover:underline">Remove passcode</button>}
                 </div>
               </li>
             ))}
