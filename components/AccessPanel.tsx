@@ -2,6 +2,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useT } from './I18nProvider';
 import FaceScan, { FaceResult } from './FaceScan';
 
 type Step = 'offer' | 'unlock' | 'scan' | 'newpass' | 'nomatch' | 'requested';
@@ -14,6 +15,7 @@ const post = (url: string, body: unknown) =>
   fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 
 export default function AccessPanel({ id, mode, onDone }: { id: string; mode: 'locked' | 'secure'; onDone: () => void }) {
+  const { t } = useT();
   const [step, setStep] = useState<Step>(mode === 'locked' ? 'unlock' : 'offer');
   const [pass, setPass] = useState('');
   const [pass2, setPass2] = useState('');
@@ -36,7 +38,7 @@ export default function AccessPanel({ id, mode, onDone }: { id: string; mode: 'l
 
   const setNew = async (e: React.FormEvent) => {
     e.preventDefault(); setErr('');
-    if (pass !== pass2) return setErr('Passcodes do not match');
+    if (pass !== pass2) return setErr(t('Passcodes do not match'));
     setBusy(true);
     const res = await post('/api/recover', { action: 'reset', id, token, passcode: pass });
     setBusy(false);
@@ -49,48 +51,48 @@ export default function AccessPanel({ id, mode, onDone }: { id: string; mode: 'l
     <div className={box}>
       {step === 'offer' && (
         <>
-          <p className="text-sm text-slate-300">Protect this profile with a passcode. You will verify your face first.</p>
-          <button className={`${primary} mt-4`} onClick={() => setStep('scan')}>Secure with passcode</button>
+          <p className="text-sm text-slate-300">{t('Protect this profile with a passcode. You will verify your face first.')}</p>
+          <button className={`${primary} mt-4`} onClick={() => setStep('scan')}>{t('Secure with passcode')}</button>
         </>
       )}
 
       {step === 'unlock' && (
         <form onSubmit={unlock} className="space-y-3">
-          <h2 className="text-lg font-semibold text-white">This profile is protected</h2>
-          <input type="password" autoFocus value={pass} onChange={(e) => setPass(e.target.value)} placeholder="Passcode" className={field} />
-          {err && <p className="text-sm text-rose-300">{err}</p>}
-          <button disabled={busy || !pass} className={`${primary} w-full`}>Unlock</button>
-          <button type="button" className={link} onClick={() => { setErr(''); setStep('scan'); }}>Forgot passcode?</button>
+          <h2 className="text-lg font-semibold text-white">{t('This profile is protected')}</h2>
+          <input type="password" autoFocus value={pass} onChange={(e) => setPass(e.target.value)} placeholder={t('Passcode')} className={field} />
+          {err && <p className="text-sm text-rose-300">{t(err)}</p>}
+          <button disabled={busy || !pass} className={`${primary} w-full`}>{t('Unlock')}</button>
+          <button type="button" className={link} onClick={() => { setErr(''); setStep('scan'); }}>{t('Forgot passcode?')}</button>
         </form>
       )}
 
       {step === 'scan' && (
         <>
-          <h2 className="mb-4 text-lg font-semibold text-white">Verify your face</h2>
+          <h2 className="mb-4 text-lg font-semibold text-white">{t('Verify your face')}</h2>
           <FaceScan onComplete={onFace} onGiveUp={() => { setErr('The scan could not be completed.'); setStep('nomatch'); }} />
         </>
       )}
 
       {step === 'newpass' && (
         <form onSubmit={setNew} className="space-y-3">
-          <h2 className="text-lg font-semibold text-emerald-300">Face verified</h2>
-          <p className="text-sm text-slate-400">Choose a new passcode (4 characters or more).</p>
-          <input type="password" autoFocus value={pass} onChange={(e) => setPass(e.target.value)} placeholder="New passcode" className={field} />
-          <input type="password" value={pass2} onChange={(e) => setPass2(e.target.value)} placeholder="Repeat passcode" className={field} />
-          {err && <p className="text-sm text-rose-300">{err}</p>}
-          <button disabled={busy || pass.length < 4} className={`${primary} w-full`}>Save passcode</button>
+          <h2 className="text-lg font-semibold text-emerald-300">{t('Face verified')}</h2>
+          <p className="text-sm text-slate-400">{t('Choose a new passcode (4 characters or more).')}</p>
+          <input type="password" autoFocus value={pass} onChange={(e) => setPass(e.target.value)} placeholder={t('New passcode')} className={field} />
+          <input type="password" value={pass2} onChange={(e) => setPass2(e.target.value)} placeholder={t('Repeat passcode')} className={field} />
+          {err && <p className="text-sm text-rose-300">{t(err)}</p>}
+          <button disabled={busy || pass.length < 4} className={`${primary} w-full`}>{t('Save passcode')}</button>
         </form>
       )}
 
       {step === 'nomatch' && (
         <div className="space-y-3">
-          <p className="text-sm text-rose-300">{err || 'Face did not match.'}</p>
-          <button className={primary} onClick={() => { setErr(''); setStep('scan'); }}>Try again</button>
-          <div><button className={link} onClick={askAdmin}>Ask the admin for help</button></div>
+          <p className="text-sm text-rose-300">{t(err || 'Face did not match')}</p>
+          <button className={primary} onClick={() => { setErr(''); setStep('scan'); }}>{t('Try again')}</button>
+          <div><button className={link} onClick={askAdmin}>{t('Ask the admin for help')}</button></div>
         </div>
       )}
 
-      {step === 'requested' && <p className="text-sm text-emerald-300">Request sent. The admin will contact you with a temporary passcode.</p>}
+      {step === 'requested' && <p className="text-sm text-emerald-300">{t('Request sent. The admin will contact you with a temporary passcode.')}</p>}
     </div>
   );
 }

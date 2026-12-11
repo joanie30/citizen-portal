@@ -3,6 +3,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { loadFaceApi } from '@/lib/face';
+import { useT } from './I18nProvider';
 import { blendshape, brightness, headAngle, loadLandmarker } from '@/lib/vision';
 
 type Step = 'blink' | 'turn' | 'straight';
@@ -28,6 +29,7 @@ const median = (a: number[]) => [...a].sort((x, y) => x - y)[Math.floor(a.length
 export type FaceResult = { descriptor: number[]; photo: string };
 
 export default function FaceScan({ onComplete, onGiveUp }: { onComplete: (r: FaceResult) => void; onGiveUp?: () => void }) {
+  const { t } = useT();
   const videoRef = useRef<HTMLVideoElement>(null);
   const callback = useRef(onComplete);
   const [phase, setPhase] = useState<Phase>('loading');
@@ -167,30 +169,30 @@ export default function FaceScan({ onComplete, onGiveUp }: { onComplete: (r: Fac
 
       {phase === 'loading' && (
         <div className="text-center text-sm">
-          <p className="text-slate-300">Preparing the face scan…</p>
-          <ul className="mt-2 space-y-1 text-xs">{item(loaded.tracker, 'Face tracking')}{item(loaded.template, 'Face recognition')}</ul>
+          <p className="text-slate-300">{t('Preparing the face scan…')}</p>
+          <ul className="mt-2 space-y-1 text-xs">{item(loaded.tracker, t('Face tracking'))}{item(loaded.template, t('Face recognition'))}</ul>
         </div>
       )}
-      {phase === 'camera' && <p className="text-sm text-slate-300">Allow camera access to continue…</p>}
+      {phase === 'camera' && <p className="text-sm text-slate-300">{t('Allow camera access to continue…')}</p>}
       {phase === 'live' && (
         <>
           <div className="flex gap-2">
             {steps.map((s, i) => <span key={s} className={`h-2 w-12 rounded-full transition ${i < done ? 'bg-emerald-400' : 'bg-white/15'}`} />)}
           </div>
-          <p aria-live="polite" className="text-center text-sm text-slate-300">{status}</p>
+          <p aria-live="polite" className="text-center text-sm text-slate-300">{t(status)}</p>
           {showDebug && <p className="text-[10px] text-slate-600">{debug}</p>}
         </>
       )}
 
       {info && (
-        <div role="alertdialog" aria-modal="true" aria-label={info.title} className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
+        <div role="alertdialog" aria-modal="true" aria-label={t(info.title)} className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
           <div className="w-full max-w-sm rounded-3xl bg-gradient-to-br from-violet-500/50 via-white/10 to-cyan-400/50 p-px shadow-2xl">
             <div className="rounded-[calc(1.5rem-1px)] bg-[#0b0d1a] p-6 text-left">
-              <h3 className="text-lg font-semibold text-white">{info.title}</h3>
-              <p className="mt-3 text-xs font-semibold uppercase tracking-wider text-slate-400">Try this</p>
-              <ul className="mt-2 list-inside list-disc space-y-1 text-sm text-slate-300">{info.tips.map((t) => <li key={t}>{t}</li>)}</ul>
-              <button type="button" onClick={() => setAttempt((a) => a + 1)} className="mt-5 w-full rounded-xl bg-gradient-to-r from-violet-500 to-cyan-400 px-5 py-2.5 font-semibold text-slate-950 transition hover:brightness-110">Retry</button>
-              {attempt >= 1 && onGiveUp && <button type="button" onClick={onGiveUp} className="mt-3 w-full text-center text-sm text-cyan-300 hover:underline">Still not working? Ask the admin for help</button>}
+              <h3 className="text-lg font-semibold text-white">{t(info.title)}</h3>
+              <p className="mt-3 text-xs font-semibold uppercase tracking-wider text-slate-400">{t('Try this')}</p>
+              <ul className="mt-2 list-inside list-disc space-y-1 text-sm text-slate-300">{info.tips.map((tip) => <li key={tip}>{t(tip)}</li>)}</ul>
+              <button type="button" onClick={() => setAttempt((a) => a + 1)} className="mt-5 w-full rounded-xl bg-gradient-to-r from-violet-500 to-cyan-400 px-5 py-2.5 font-semibold text-slate-950 transition hover:brightness-110">{t('Retry')}</button>
+              {attempt >= 1 && onGiveUp && <button type="button" onClick={onGiveUp} className="mt-3 w-full text-center text-sm text-cyan-300 hover:underline">{t('Still not working? Ask the admin for help')}</button>}
             </div>
           </div>
         </div>

@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { getProfile, listProfiles, saveProfile } from '@/data/store';
 import { isAdmin } from '@/lib/auth';
 import { sanitize } from '@/lib/validate';
+import { ID_PATTERN } from '@/lib/profileUtils';
 import { CitizenProfile } from '@/types';
 
 const deny = () => NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
@@ -25,9 +26,13 @@ export async function GET() {
 
 export async function POST(req: Request) {
   if (!(await isAdmin())) return deny();
-  const clean = sanitize(await req.json().catch(() => null));
+  const body = (await req.json().catch(() => null)) as { profileId?: unknown } | null;
+  const clean = sanitize(body);
   if (typeof clean === 'string') return NextResponse.json({ error: clean }, { status: 400 });
-  const profile: CitizenProfile = { ...clean, profileId: await newId() };
+  const wanted = typeof body?.profileId === 'string' ? body.profileId.trim().toUpperCase() : '';
+  if (wanted && !ID_PATTERN.test(wanted)) return NextResponse.json({ error: 'ID number must be 6 to 20 letters, digits or dashes' }, { status: 400 });
+  if (wanted && (await getProfile(wanted))) return NextResponse.json({ error: 'That ID number is already used' }, { status: 409 });
+  const profile: CitizenProfile = { ...clean, profileId: wanted || (await newId()) };
   await saveProfile(profile);
   return NextResponse.json(profile, { status: 201 });
 }

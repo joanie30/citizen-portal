@@ -13,6 +13,8 @@ export async function POST(req: Request) {
   const id = String(b.id ?? '').trim().toUpperCase();
   const name = typeof b.fullName === 'string' ? b.fullName.trim().slice(0, 100) : '';
   const dob = typeof b.dateOfBirth === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(b.dateOfBirth) ? b.dateOfBirth : '';
+  const email = typeof b.email === 'string' && /^\S+@\S+\.\S+$/.test(b.email.trim()) ? b.email.trim().slice(0, 100) : '';
+  const phone = typeof b.phone === 'string' ? b.phone.trim().slice(0, 30) : '';
   const pc = typeof b.passcode === 'string' ? b.passcode : '';
   const photo = typeof b.photo === 'string' && b.photo.startsWith('data:image/') && b.photo.length < 400_000 ? b.photo : undefined;
 
@@ -32,6 +34,9 @@ export async function POST(req: Request) {
     assets: { vehicles: [], firearms: [] },
     legal: { visaStatus: 'None', convictions: [] },
     tax: { totalAssessed: 0, totalPaid: 0, dueDate: '' },
+    employment: { position: '', companyName: '', isExecutive: false },
+    bank: [],
+    contact: { phone, email, emergencyName: '', emergencyPhone: '' },
     secure: { face: b.descriptor, ...(pc ? hashPass(pc) : {}) },
   };
   await saveProfile(profile);

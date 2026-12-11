@@ -13,9 +13,9 @@ const TONES: Record<Tone, string> = {
 };
 
 export function toneFor(s: string): Tone {
-  if (['Active', 'Valid', 'Citizen', 'Served'].includes(s)) return 'green';
-  if (['Expired', 'Suspended', 'Felony'].includes(s)) return 'red';
-  if (['Pending Renewal', 'Misdemeanor'].includes(s)) return 'amber';
+  if (['Active', 'Valid', 'Citizen', 'Served', 'Approved'].includes(s)) return 'green';
+  if (['Expired', 'Suspended', 'Felony', 'Denied', 'Revoked'].includes(s)) return 'red';
+  if (['Pending Renewal', 'Misdemeanor', 'Processing'].includes(s)) return 'amber';
   if (['Permanent Resident', 'Visa Holder'].includes(s)) return 'blue';
   return 'gray';
 }

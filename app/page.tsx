@@ -39,6 +39,12 @@ export default function Home() {
     }
   };
 
+  // reload the profile without leaving the section the person is viewing
+  const refresh = async (id: string) => {
+    const res = await fetch(`/api/profile?id=${encodeURIComponent(id)}`);
+    if (res.ok) setProfile(await res.json());
+  };
+
   const chip = 'rounded-full border border-white/10 bg-white/5 px-3 py-1 font-mono text-xs text-slate-300 transition hover:bg-white/10';
 
   return (
@@ -50,7 +56,7 @@ export default function Home() {
         </div>
         <div className="flex items-center gap-2">
           <LanguageSwitcher />
-          <Link href="/register" className="rounded-full border border-white/10 bg-white/5 px-4 py-1.5 text-sm text-slate-200 transition hover:bg-white/10">Register</Link>
+          <Link href="/register" className="rounded-full border border-white/10 bg-white/5 px-4 py-1.5 text-sm text-slate-200 transition hover:bg-white/10">{t('Register')}</Link>
         </div>
       </nav>
 
@@ -89,7 +95,7 @@ export default function Home() {
 
       {locked && <AccessPanel key={locked} id={locked} mode="locked" onDone={() => search(locked)} />}
 
-      {profile && <ProfileDashboard profile={profile} />}
+      {profile && <ProfileDashboard profile={profile} onRefresh={() => refresh(profile.profileId)} />}
       {profile?.security?.hasFace && !profile.security.hasPasscode && (
         <AccessPanel key={profile.profileId} id={profile.profileId} mode="secure" onDone={() => search(profile.profileId)} />
       )}

@@ -3,7 +3,7 @@ import { NextResponse } from 'next/server';
 import { deleteProfile, getProfile, saveProfile } from '@/data/store';
 import { isAdmin } from '@/lib/auth';
 import { sanitize } from '@/lib/validate';
-import { publicProfile } from '@/lib/profileUtils';
+import { ID_PATTERN, publicProfile } from '@/lib/profileUtils';
 
 type Ctx = { params: Promise<{ id: string }> };
 const deny = () => NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
@@ -20,10 +20,18 @@ export async function PUT(req: Request, { params }: Ctx) {
   const { id } = await params;
   const existing = await getProfile(id);
   if (!existing) return missing();
-  const clean = sanitize(await req.json().catch(() => null));
+  const body = (await req.json().catch(() => null)) as { profileId?: unknown } | null;
+  const clean = sanitize(body);
   if (typeof clean === 'string') return NextResponse.json({ error: clean }, { status: 400 });
-  const updated = { ...clean, profileId: id, secure: existing.secure, demo: existing.demo }; // keep passcode, face and flags
+  const wanted = (typeof body?.profileId === 'string' ? body.profileId.trim().toUpperCase() : '') || id;
+  if (wanted !== id) {
+    if (!ID_PATTERN.test(wanted)) return NextResponse.json({ error: 'ID number must be 6 to 20 letters, digits or dashes' }, { status: 400 });
+    if (await getProfile(wanted)) return NextResponse.json({ error: 'That ID number is already used' }, { status: 409 });
+  }
+  // keep passcode, face template, change requests and flags
+  const updated = { ...clean, profileId: wanted, secure: existing.secure, demo: existing.demo, changeRequests: existing.changeRequests };
   await saveProfile(updated);
+  if (wanted !== id) await deleteProfile(id);
   return NextResponse.json(publicProfile(updated));
 }
 

@@ -8,9 +8,11 @@ import ListEditor, { inputCls as input } from '@/components/ListEditor';
 import StatusBadge from '@/components/StatusBadge';
 import { useT } from '@/components/I18nProvider';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
-import { CitizenProfile, Conviction, Firearm, Vehicle } from '@/types';
+import { BankAccount, ChangeRequest, CitizenProfile, Conviction, Firearm, Vehicle } from '@/types';
+import { FIELDS, FieldKey } from '@/lib/changes';
 
 type Draft = Omit<CitizenProfile, 'profileId'>;
+type PendingReq = { profileId: string; fullName: string; request: ChangeRequest };
 type Row = { profileId: string; fullName: string; idStatus: string; visaStatus: string; photo?: string; hasPasscode?: boolean; resetRequested?: boolean };
 
 const blankDraft = (): Draft => ({
@@ -22,6 +24,10 @@ const blankDraft = (): Draft => ({
   assets: { vehicles: [], firearms: [] },
   legal: { visaStatus: 'Citizen', convictions: [] },
   tax: { totalAssessed: 0, totalPaid: 0, dueDate: '' },
+  employment: { position: '', companyName: '', isExecutive: false, workers: 0, companyWorth: 0 },
+  bank: [],
+  visa: undefined,
+  contact: { phone: '', email: '', emergencyName: '', emergencyPhone: '' },
 });
 
 const shell = 'rounded-3xl border border-white/10 bg-white/[0.04] p-6 backdrop-blur-xl';
@@ -43,6 +49,8 @@ export default function AdminPage() {
   const [rows, setRows] = useState<Row[]>([]);
   const [d, setD] = useState<Draft>(blankDraft());
   const [photo, setPhoto] = useState<string>();
+  const [idInput, setIdInput] = useState('');
+  const [requests, setRequests] = useState<PendingReq[]>([]);
   const [editing, setEditing] = useState<string | null>(null);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
@@ -50,6 +58,8 @@ export default function AdminPage() {
     const res = await fetch('/api/admin/profiles');
     if (res.status === 401) { setAuthed(false); return; }
     setRows(await res.json());
+    const rq = await fetch('/api/admin/requests');
+    if (rq.ok) setRequests(await rq.json());
   }, []);
 
   useEffect(() => {
@@ -64,14 +74,14 @@ export default function AdminPage() {
   };
   const logout = async () => { await fetch('/api/admin/login', { method: 'DELETE' }); setAuthed(false); };
 
-  const reset = () => { setD(blankDraft()); setPhoto(undefined); setEditing(null); };
+  const reset = () => { setD(blankDraft()); setPhoto(undefined); setEditing(null); setIdInput(''); };
 
   const edit = async (id: string) => {
     const res = await fetch(`/api/admin/profiles/${id}`);
     if (!res.ok) return setMsg({ ok: false, text: t('eLoad') });
     const { profileId, photo: ph, ...rest } = (await res.json()) as CitizenProfile;
-    setD({ ...rest, tax: rest.tax ?? { totalAssessed: 0, totalPaid: 0, dueDate: '' }, personal: { ...rest.personal, spouseName: rest.personal.spouseName ?? '' }, origin: { ...rest.origin, arrivalDate: rest.origin.arrivalDate ?? '', arrivalReason: rest.origin.arrivalReason ?? 'Work' } });
-    setPhoto(ph); setEditing(profileId); setMsg(null);
+    setD({ ...rest, tax: rest.tax ?? { totalAssessed: 0, totalPaid: 0, dueDate: '' }, employment: rest.employment ?? { position: '', companyName: '', isExecutive: false, workers: 0, companyWorth: 0 }, bank: rest.bank ?? [], personal: { ...rest.personal, spouseName: rest.personal.spouseName ?? '' }, origin: { ...rest.origin, arrivalDate: rest.origin.arrivalDate ?? '', arrivalReason: rest.origin.arrivalReason ?? 'Work' } });
+    setPhoto(ph); setEditing(profileId); setIdInput(profileId); setMsg(null);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -89,10 +99,17 @@ export default function AdminPage() {
     load();
   };
 
+  const decide = async (profileId: string, requestId: string, decision: 'approve' | 'reject') => {
+    const res = await fetch('/api/admin/requests', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ profileId, requestId, decision }) });
+    const data = await res.json();
+    setMsg({ ok: res.ok, text: res.ok ? `Request ${decision === 'approve' ? 'approved' : 'rejected'}` : data.error || 'Failed' });
+    load();
+  };
+
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     const res = await fetch(editing ? `/api/admin/profiles/${editing}` : '/api/admin/profiles', {
-      method: editing ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...d, photo }),
+      method: editing ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...d, photo, profileId: idInput.trim() || undefined }),
     });
     const data = await res.json();
     if (!res.ok) return setMsg({ ok: false, text: data.error || t('eSave') });
@@ -103,6 +120,13 @@ export default function AdminPage() {
   const setP = (k: keyof Draft['personal'], v: string) => setD({ ...d, personal: { ...d.personal, [k]: v } });
   const setO = (k: keyof Draft['origin'], v: string | boolean) => setD({ ...d, origin: { ...d.origin, [k]: v } });
   const setFin = (k: keyof Draft['financial'], v: number) => setD({ ...d, financial: { ...d.financial, [k]: v } });
+  const emp = d.employment ?? { position: '', companyName: '', isExecutive: false, workers: 0, companyWorth: 0 };
+  const setEmp = (patch: Partial<typeof emp>) => setD({ ...d, employment: { ...emp, ...patch } });
+  const blankVisa = { type: 'Work', status: 'Processing', appliedDate: '', expiryDate: '', note: '', advice: '' } as const;
+  const visa = d.visa;
+  const setVisa = (patch: Partial<NonNullable<typeof visa>>) => setD({ ...d, visa: { ...blankVisa, ...visa, ...patch } as Draft['visa'] });
+  const contact = d.contact ?? { phone: '', email: '', emergencyName: '', emergencyPhone: '' };
+  const setContact = (patch: Partial<typeof contact>) => setD({ ...d, contact: { ...contact, ...patch } });
   const setTax = (k: keyof Draft['tax'], v: string | number) => setD({ ...d, tax: { ...d.tax, [k]: v } });
   const setPr = (k: keyof Draft['property'], v: string | number) => setD({ ...d, property: { ...d.property, [k]: v } });
 
@@ -142,6 +166,9 @@ export default function AdminPage() {
             {editing && <button type="button" onClick={reset} className="text-sm text-slate-400 hover:text-white">{t('cancelEdit')}</button>}
           </div>
           <PhotoUpload value={photo} onChange={setPhoto} />
+          <F label="ID number">
+            <input value={idInput} onChange={(e) => setIdInput(e.target.value.toUpperCase())} placeholder={editing ? '' : 'Leave empty to generate one'} className={input} />
+          </F>
 
           <div className="grid gap-4 sm:grid-cols-2">
             <F label={t('fullName') + ' *'} wide><input required value={d.personal.fullName} onChange={(e) => setP('fullName', e.target.value)} className={input} /></F>
@@ -175,7 +202,7 @@ export default function AdminPage() {
           </fieldset>
 
           <ListEditor title={t('children')} items={d.family.children} onChange={(children) => setD({ ...d, family: { children } })} blank={{ name: '', dateOfBirth: '' }}
-            fields={[{ key: 'name', label: t('name') }, { key: 'dateOfBirth', label: t('dob'), type: 'date' }]} />
+            fields={[{ key: 'name', label: t('name') + ' (optional)' }, { key: 'dateOfBirth', label: t('dob'), type: 'date' }]} />
 
           <fieldset className="rounded-2xl border border-white/10 p-4">
             <legend className="px-2 text-xs font-medium uppercase tracking-wider text-slate-400">{t('cFinance')}</legend>
@@ -188,6 +215,65 @@ export default function AdminPage() {
               <F label={t('residence')}><input value={d.property.primaryResidence} onChange={(e) => setPr('primaryResidence', e.target.value)} className={input} /></F>
             </div>
           </fieldset>
+
+          <fieldset className="space-y-4 rounded-2xl border border-white/10 p-4">
+            <legend className="px-2 text-xs font-medium uppercase tracking-wider text-slate-400">Contact &amp; nationality</legend>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <F label="Nationality"><input value={d.origin.nationality ?? ''} onChange={(e) => setO('nationality' as never, e.target.value)} className={input} /></F>
+              <F label="Phone"><input value={contact.phone} onChange={(e) => setContact({ phone: e.target.value })} className={input} /></F>
+              <F label="Email"><input type="email" value={contact.email} onChange={(e) => setContact({ email: e.target.value })} className={input} /></F>
+              <F label="Emergency contact name"><input value={contact.emergencyName} onChange={(e) => setContact({ emergencyName: e.target.value })} className={input} /></F>
+              <F label="Emergency contact phone"><input value={contact.emergencyPhone} onChange={(e) => setContact({ emergencyPhone: e.target.value })} className={input} /></F>
+            </div>
+          </fieldset>
+
+          <fieldset className="space-y-4 rounded-2xl border border-white/10 p-4">
+            <legend className="px-2 text-xs font-medium uppercase tracking-wider text-slate-400">Visa</legend>
+            <F label="Visa status">
+              <select value={visa?.status ?? ''} onChange={(e) => (e.target.value ? setVisa({ status: e.target.value as NonNullable<typeof visa>['status'] }) : setD({ ...d, visa: undefined }))} className={input}>
+                <option value="">No visa record</option>
+                {['Processing', 'Approved', 'Denied', 'Expired', 'Revoked'].map((o) => <option key={o}>{o}</option>)}
+              </select>
+            </F>
+            {visa && (
+              <>
+                <div className="grid gap-4 sm:grid-cols-3">
+                  <F label="Visa type"><Sel value={visa.type} options={['Work', 'Study', 'Family', 'Tourist', 'Asylum', 'Other']} onChange={(v) => setVisa({ type: v })} /></F>
+                  <F label="Applied on"><input type="date" value={visa.appliedDate} onChange={(e) => setVisa({ appliedDate: e.target.value })} className={input} /></F>
+                  <F label="Expires on"><input type="date" value={visa.expiryDate} onChange={(e) => setVisa({ expiryDate: e.target.value })} className={input} /></F>
+                </div>
+                <F label={visa.status === 'Processing' ? 'Possible reason it may not be approved (shown to the citizen)' : 'Note shown to the citizen'}>
+                  <textarea rows={3} value={visa.note} onChange={(e) => setVisa({ note: e.target.value })} className={input} />
+                </F>
+                <F label="Advice for the citizen (optional, replaces the default advice)">
+                  <textarea rows={3} value={visa.advice} onChange={(e) => setVisa({ advice: e.target.value })} className={input} />
+                </F>
+              </>
+            )}
+          </fieldset>
+
+          <fieldset className="space-y-4 rounded-2xl border border-white/10 p-4">
+            <legend className="px-2 text-xs font-medium uppercase tracking-wider text-slate-400">Employment</legend>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <F label="Position"><input value={emp.position} onChange={(e) => setEmp({ position: e.target.value })} placeholder="e.g. Teacher, CEO" className={input} /></F>
+              <F label="Company name"><input value={emp.companyName} onChange={(e) => setEmp({ companyName: e.target.value })} className={input} /></F>
+            </div>
+            <label className="flex items-center gap-2 text-sm text-slate-300">
+              <input type="checkbox" checked={emp.isExecutive} onChange={(e) => setEmp({ isExecutive: e.target.checked })} className="h-4 w-4 accent-cyan-400" />
+              CEO / owner of the company (adds company details)
+            </label>
+            {emp.isExecutive && (
+              <div className="grid gap-4 sm:grid-cols-2">
+                <F label="Number of workers"><input type="number" min={0} value={emp.workers ?? 0} onChange={(e) => setEmp({ workers: +e.target.value })} className={input} /></F>
+                <F label="Company worth ($)"><input type="number" min={0} value={emp.companyWorth ?? 0} onChange={(e) => setEmp({ companyWorth: +e.target.value })} className={input} /></F>
+                <F label="Share in company (%)"><input type="number" min={0} max={100} step="0.01" value={emp.sharePercent ?? 0} onChange={(e) => setEmp({ sharePercent: +e.target.value })} className={input} /></F>
+              </div>
+            )}
+          </fieldset>
+
+          <ListEditor<BankAccount> title="Bank accounts" items={d.bank ?? []} onChange={(bank) => setD({ ...d, bank })}
+            blank={{ bankName: '', accountName: '', accountNumber: '' }}
+            fields={[{ key: 'bankName', label: 'Bank' }, { key: 'accountName', label: 'Account name' }, { key: 'accountNumber', label: 'Account number' }]} />
 
           <fieldset className="rounded-2xl border border-white/10 p-4">
             <legend className="px-2 text-xs font-medium uppercase tracking-wider text-slate-400">{t('cTax')}</legend>
@@ -215,6 +301,21 @@ export default function AdminPage() {
         </form>
 
         <aside className={`${shell} h-fit lg:col-span-2`}>
+          {requests.length > 0 && (
+            <div className="mb-6 space-y-3 rounded-2xl border border-amber-400/30 bg-amber-400/10 p-4">
+              <h3 className="text-sm font-semibold text-amber-200">Change requests ({requests.length})</h3>
+              {requests.map((q) => (
+                <div key={q.request.id} className="rounded-xl bg-black/20 p-3 text-xs">
+                  <p className="font-medium text-white">{q.fullName} <span className="font-mono text-slate-500">{q.profileId}</span></p>
+                  <p className="mt-1 text-slate-300">{FIELDS[q.request.field as FieldKey]?.label ?? q.request.field}: <span className="text-slate-500 line-through">{q.request.oldValue || '—'}</span> → <span className="text-emerald-300">{q.request.newValue}</span></p>
+                  <div className="mt-2 flex gap-4">
+                    <button onClick={() => decide(q.profileId, q.request.id, 'approve')} className="text-emerald-300 hover:underline">Approve</button>
+                    <button onClick={() => decide(q.profileId, q.request.id, 'reject')} className="text-rose-300 hover:underline">Reject</button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
           <h2 className="mb-4 text-lg font-semibold text-white">{t('profiles')} <span className="text-slate-500">({rows.length})</span></h2>
           {rows.length === 0 && <p className="text-sm text-slate-500">{t('noProfiles')}</p>}
           <ul className="space-y-3">
